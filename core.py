@@ -1,5 +1,6 @@
 import curl_cffi 
 import zlib
+import struct
 import re
 
 
