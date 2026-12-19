@@ -1,23 +1,78 @@
-import curl_cffi 
+import requests
 import zlib
 import struct
 import re
 
 
 class Faser:
-    def __init__(self,url:str,options:dict)->None:
+    def __init__(self,url:str,timeout:int|None=5,tryCount:int|None=5,isRedirect:bool|None=False)->None:
         self.url = url #usr for zip file
-        self.opt = options #options for tool
+        self.userAgent = "snip-v1.0.0"# use for request  as userAgent
+        self.fileSucess = False # to use terminte recurretion if it have redirect
+        self.timeout = timeout #for universal time out for request
+        self.tryCount = tryCount #maximum try count when it failed
+        self.chunkCount = 0 # to meshure if full file downloaded
+        self.rCount = 0 # track how much redirected if it too high stop immeditly
+        self.isRedirect = isRedirect # check user like to redirect follow or nor
+        self.tried = 0 # to track how much tried failed attempt
         self.details = {
             "Count":0,
             "file":[],
+            "Sizes":[],
             "Size":0
         } #return dict
-    def fetch(self,offset:int|None=None,end:int|None=None)->bool:
-        pass 
-    def check(self,url:str):
+    def fetch(self,url:str|None=None,offset:int|None=None,end:int|None=None,fileName:str|None=None)->int: # method for fetch data from url with spesific startt and end
+        """
+        first you have to head request so you can get size of file if it not redirect, so file so small download fullfile 
+        """
+        url = self.url if url is None else url# this is for recurtion use 
+        if offset != None and end != None: # check if it have start and end if it not download zip file is too small download full zip file
+            headers={
+                "User-Agent":f"{self.userAgent}",
+                "Range":f"{offset}-{end}"
+            }# headers for use to requests 
+            while True:# loop to try when it failed
+                try:
+                    print(f"Reuesting From Url:{self.url}")
+                    with requests.get(url,timeout=self.timeout,stream=True,headers=headers) as req: # stream request so we can get headers while request doing
+                        #req.raise_for_status() # raise error if it have any kind of error
+                        if req.is_redirect and self.isRedirect: # if it redirect and user metion folloe redirect then use recurrtion to follow redirect
+                            if self.rCount >= 10: # check maximum redirect count exseded
+                                print(f"Ditect {self.rCount} times Redirect! Exiting..!")
+                                return 3# if it return non zero value 
+                            self.rCount += 1#increce recurrention count by one
+                            print("Redirect Found!")
+                            #self.fetch(url=redirectUrl,offset=offset,end=end,fileName=fileName) #recurrtion call with recution url
+                        if self.fileSucess or self.rCount >= 10: #check if file sucess and count is no more than 10
+                            return 0 # if at leaset one thing true it reteun 0 to break recurrtion
+                        headers = req.headers # get headers
+                        cookies = req.cookies # get cookies
+                        with open(fileName,"ab") as file: # open specfiy filename as append byte
+                            for chunk in req.iter_content(1024): # loop trough 1024 chunks to write
+                                file.write(chunk) # write chunks to file
+                                self.chunkCount += len(chunk) # increse chunk count by length of chunk basically 1024
+                        if (end-offset) <= self.chunkCount: # check if chunk count equal to size of metion 
+                            self.fileSucess = True # if it true it mean file fully downloaded
+                            return 0 # return zero value to show it scusee and break loop
+                except (requests.exceptions.ConnectionError,requests.exceptions.ReadTimeout): # catch if there network error
+                    if self.tried != self.tryCount: # try few times before give up
+                        self.tried += 1
+                    else:
+                        raise Exception("Timeout Error") from None
+        else:
+            return 1
+    def check(self,url:str)->int:
         if re.findall('((http|https|ftp)[A-Za-z0-9_:/.?=%-]+)',url) == []:
             print("Url Not Valid Pleace Check it.")
             return 0
         else:
-
+            if not self.fetch():
+                return 0
+            else:
+                print("Fetch Method Failed!")
+                return 2
+s = Faser(url="https://www.ifconfig.me/")
+if not s.fetch(offset=0,end=1024,fileName="test.text"):
+    print("done")
+else:
+    print("false")
