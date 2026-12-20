@@ -2,14 +2,20 @@ import requests
 import zlib
 import struct
 import re
-
+from sys import exit
+from urllib.parse import urljoin
+from view import View
 
 class Faser:
-    def __init__(self,url:str,timeout:int|None=5,tryCount:int|None=5,isRedirect:bool|None=False,maxRcount:int|None=10)->None:
+    def __init__(self,url:str,timeout:int|None=5,tryCount:int|None=5,isRedirect:bool|None=False,maxRcount:int|None=10,verbose:bool=False,quiet:bool=False)->None:
         self.url = url #usr for zip file
+        self.verbose = verbose
         self.userAgent = "snip-v1.0.0"# use for request  as userAgent
         self.maxRcount = maxRcount
+        self.quiet = quiet
         self.fullSize = 0
+        self.view = View()
+        self.cType = None
         self.fileSucess = False # to use terminte recurretion if it have redirect
         self.timeout = timeout #for universal time out for request
         self.tryCount = tryCount #maximum try count when it failed
@@ -33,26 +39,32 @@ class Faser:
             offset = 0 if offset is None else offset
             while True:# loop to try when it failed
                 try:
-                    print(f"Reuesting From Url:{self.url}")
+                    if not self.quiet: self.view.info(f"Requesting from:{url}","*")
                     head = requests.head(url,timeout=self.timeout)
-                    req = requests.get(url,timeout=self.timeout,stream=True,headers=headers)# stream request so we can get headers while request do
-                    #req.raise_for_status() # raise error if it have any kind of error
-                    if req.is_redirect and self.isRedirect: # if it redirect and user metion folloe redirect then use recurrtion to follow redirect
+                    self.fullSize = head.headers.get("Content-Length")
+                    self.fullSize = 0 if self.fullSize is None else int(self.fullSize)
+                    headHeaders = head.headers 
+                    headCookies = head.cookies
+                    if head.is_redirect and self.isRedirect: # if it redirect and user metion folloe redirect then use recurrtion to follow redirect
+                        location = headHeaders.get("location")
+                        redirectUrl = urljoin(url,location)
+                        if location is None:
+                            if not self.quiet: self.view.error("Redirect Location Can Not Found!","*")
+                            return 4
                         if self.rCount >= self.maxRcount: # check maximum redirect count exseded
-                            print(f"Ditect {self.rCount} times Redirect! Exiting..!")
+                            if not self.quiet: self.view.warning(f"Ditect {self.rCount} times Redirect! Exiting..!","*")
                             return 3# if it return non zero value 
                         self.rCount += 1#increce recurrention count by one
-                        print("Redirect Found!")
-                        #self.fetch(url=redirectUrl,offset=offset,end=end,fileName=fileName) #recurrtion call with recution url
+                        self.fetch(url=redirectUrl,offset=offset,end=end,fileName=fileName) #recurrtion call with recution url
                     if self.fileSucess or self.rCount >= 10: #check if file sucess and count is no more than 10
+                        if not self.quiet: self.view.sucess(f"File :{fileName} downloaded Sucess","*")
                         return 0 # if at leaset one thing true it reteun 0 to break recurrtion
-                    headers = req.headers # get headers
-                    cookies = req.cookies # get cookies
+                    req = requests.get(url,timeout=self.timeout,stream=True,headers=headers)# stream request so we can get headers while request do
                     with open(fileName,"ab") as file: # open specfiy filename as append byte
                         for chunk in req.iter_content(1024): # loop trough 1024 chunks to write
                             file.write(chunk) # write chunks to file
                             self.chunkCount += len(chunk) # increse chunk count by length of chunk basically 1024
-                    if (end-offset) <= self.chunkCount: # check if chunk count equal to size of metion 
+                    if ((end-offset) <= self.chunkCount) or (self.fullSize <= self.chunkCount): # check if chunk count equal to size of metion 
                         self.fileSucess = True # if it true it mean file fully downloaded
                         return 0 # return zero value to show it scusee and break loop
                 except (requests.exceptions.ConnectionError,requests.exceptions.ReadTimeout): # catch if there network error
@@ -65,7 +77,7 @@ class Faser:
     def check(self,url:str|None=None)->int:
         url = self.url if url is None else url
         if re.findall('((http|https|ftp)[A-Za-z0-9_:/.?=%-]+)',url) == []:
-            print("Url Not Valid Pleace Check it.")
+            if not self.quiet: self.view.error("Url Not Valid Pleace Check it.","*")
             return 1
         else:
             return 0

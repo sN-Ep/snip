@@ -1,0 +1,65 @@
+{
+  "args": {},
+  "headers": {
+    "Accept": "*/*",
+    "Accept-Encoding": "gzip, deflate, br, zstd",
+    "Host": "httpbin.org",
+    "Range": "bytes=0-1024",
+    "User-Agent": "snip-v1.0.0"
+  },
+  "method": "GET",
+  "origin": "2402:4000:b1bb:ba08:9a6a:f9:3e08:c482",
+  "url": "https://httpbin.org/get"
+}
+{
+  "args": {},
+  "headers": {
+    "Accept": "*/*",
+    "Accept-Encoding": "gzip, deflate, br, zstd",
+    "Host": "httpbin.org",
+    "Range": "bytes=0-1024",
+    "User-Agent": "snip-v1.0.0"
+  },
+  "method": "GET",
+  "origin": "2402:4000:b1bb:ba08:9a6a:f9:3e08:c482",
+  "url": "https://httpbin.org/get"
+}
+{
+  "args": {},
+  "headers": {
+    "Accept": "*/*",
+    "Accept-Encoding": "gzip, deflate, br, zstd",
+    "Host": "httpbin.org",
+    "Range": "bytes=0-1024",
+    "User-Agent": "snip-v1.0.0"
+  },
+  "method": "GET",
+  "origin": "2402:4000:b1bb:ba08:9a6a:f9:3e08:c482",
+  "url": "https://httpbin.org/get"
+}
+{
+  "args": {},
+  "headers": {
+    "Accept": "*/*",
+    "Accept-Encoding": "gzip, deflate, br, zstd",
+    "Host": "httpbin.org",
+    "Range": "bytes=0-1024",
+    "User-Agent": "snip-v1.0.0"
+  },
+  "method": "GET",
+  "origin": "2402:4000:b1bb:ba08:9a6a:f9:3e08:c482",
+  "url": "https://httpbin.org/get"
+}
+{
+  "args": {},
+  "headers": {
+    "Accept": "*/*",
+    "Accept-Encoding": "gzip, deflate, br, zstd",
+    "Host": "httpbin.org",
+    "Range": "bytes=0-1024",
+    "User-Agent": "snip-v1.0.0"
+  },
+  "method": "GET",
+  "origin": "2402:4000:b1bb:ba08:9a6a:f9:3e08:c482",
+  "url": "https://httpbin.org/get"
+}

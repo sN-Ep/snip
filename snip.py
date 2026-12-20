@@ -13,16 +13,15 @@ def getArgus():
     parser.add_argument("-T","--try-count",type=int,default=5,help="How Much Try Need Before Giveup In Network Failed")
     parser.add_argument("-v","--verbose",action="store_true",help="For Verbose Output")
     parser.add_argument("-p","--path",type=str,help="Specific Path For Downloaded file to save.")
+    parser.add_argument("-q","--quiet",action="store_true",help="Silent Do Not Output Anything")
     return parser
 def main():
     parser = getArgus()
     args=parser.parse_args()
-    faser = Faser(url=args.URL,timeout=args.timeout,tryCount=args.try_count,isRedirect=args.follow_redirect,maxRcount=args.Redirect_count)
+    faser = Faser(url=args.URL,timeout=args.timeout,tryCount=args.try_count,isRedirect=args.follow_redirect,maxRcount=args.Redirect_count,verbose=args.verbose,quiet=args.quiet)
     if not faser.check():
-        print("Url Valided!")
-        faser.fetch(end=1024,fileName="test.html")
+        faser.fetch(end=1024,fileName="test.text")
     else:
         print("error")
-
 if __name__ == "__main__":
     main()
